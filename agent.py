@@ -78,6 +78,27 @@ def get_todays_5_platforms(platforms):
     return eligible[:DAILY_PLATFORM_LIMIT]
 
 
+def ensure_links_in_body(body_text, tracked_url):
+    text = (body_text or "").strip()
+    required_links = [
+        ("Try it free (2 free script analyses)", tracked_url if tracked_url not in text else None),
+        ("SaaS App", SAAS_PROFILE["url"]),
+        ("English Demo Video", SAAS_PROFILE["english_demo_url"]),
+        ("Hindi Demo Video", SAAS_PROFILE["hindi_demo_url"]),
+    ]
+
+    missing_lines = []
+    for label, link in required_links:
+        if link and link not in text and link not in "\n".join(missing_lines):
+            missing_lines.append(f"- {label}: {link}")
+
+    if missing_lines:
+        links_section = "\n".join(missing_lines)
+        text = f"{text}\n\n{links_section}" if text else links_section
+
+    return text
+
+
 def generate_platform_post(platform, month_number, angle):
     client = get_gemini_client()
 
@@ -85,14 +106,8 @@ def generate_platform_post(platform, month_number, angle):
     tracked_url = f"{SAAS_PROFILE['url']}?utm_source={utm_source}&utm_medium=daily_agent&utm_campaign=month_{month_number}"
 
     is_hindi = platform.get("language", "en").lower() == "hi"
-    demo_url = SAAS_PROFILE["hindi_demo_url"] if is_hindi else SAAS_PROFILE["english_demo_url"]
-    demo_label = "Hindi Walkthrough Demo" if is_hindi else "2-Minute Walkthrough Demo"
-
-    demo_instruction = (
-        f"Include this {demo_label} link naturally: {demo_url}"
-        if platform.get("allow_demo_link", True)
-        else "Use only the main product link."
-    )
+    primary_demo_url = SAAS_PROFILE["hindi_demo_url"] if is_hindi else SAAS_PROFILE["english_demo_url"]
+    primary_demo_label = "Hindi Walkthrough Demo" if is_hindi else "English Walkthrough Demo"
 
     past_summary = "; ".join(platform.get("past_angles", [])[-3:]) or "None yet"
 
@@ -107,10 +122,13 @@ Max Words: {platform['max_words']}
 Cycle Month: Month {month_number} of 12
 This Month's Angle: {angle}
 Previous Angles Used Here: {past_summary}
-Link Policy: {demo_instruction}
+Primary Demo Preference: Put {primary_demo_label} ({primary_demo_url}) first if appropriate for the audience, while ALWAYS including all required links below.
 
-Product Facts:
-- Product URL: {tracked_url}
+Product Facts & Required Links:
+- Tracked SaaS URL: {tracked_url}
+- Main SaaS URL: {SAAS_PROFILE['url']}
+- English Demo Link: {SAAS_PROFILE['english_demo_url']}
+- Hindi Demo Link: {SAAS_PROFILE['hindi_demo_url']}
 - Free Trial: {SAAS_PROFILE['free_trial']}
 - Pricing: {SAAS_PROFILE['pricing']}
 - Core Features: {', '.join(SAAS_PROFILE['features'])}
@@ -120,8 +138,12 @@ Instructions:
 1. Write a compelling, non-spammy submission/post tailored to {platform['name']} and its audience.
 2. Focus clearly on "This Month's Angle" so repeat monthly cycles feel completely fresh.
 3. Naturally mention "{SAAS_PROFILE['free_trial']}" and relevant pricing without hype clichés.
-4. Keep "body" strictly under {platform['max_words']} words.
-5. Return strictly valid JSON with keys: "title", "tagline", "body", "tags".
+4. ALWAYS include all three links in "body":
+   - SaaS URL ({tracked_url} or {SAAS_PROFILE['url']})
+   - English Demo Link ({SAAS_PROFILE['english_demo_url']})
+   - Hindi Demo Link ({SAAS_PROFILE['hindi_demo_url']})
+5. Keep "body" strictly under {platform['max_words']} words.
+6. Return strictly valid JSON with keys: "title", "tagline", "body", "tags".
 """
 
     response = client.models.generate_content(
@@ -131,7 +153,9 @@ Instructions:
             response_mime_type="application/json"
         ),
     )
-    return json.loads(response.text)
+    data = json.loads(response.text)
+    data["body"] = ensure_links_in_body(data.get("body", ""), tracked_url)
+    return data
 
 
 def publish_to_platform(platform_name, title, body):
@@ -276,6 +300,30 @@ def send_gmail_report(subject, html_body):
         server.sendmail(smtp_user, REPORT_RECEIVER_EMAIL, msg.as_string())
 
 
+def build_ready_to_paste_card(platform_name, month_num, draft, submit_url, pending_reason=None):
+    escaped_body = (draft.get("body") or "").replace("\n", "<br>")
+    pending_note = (
+        f"<p style='margin:4px 0;color:#b26a00;'><b>Note:</b> {pending_reason}</p>"
+        if pending_reason else ""
+    )
+    return (
+        f"<div style='border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:16px;background:#fafafa;'>"
+        f"<h4 style='margin:0 0 8px 0;'>📌 {platform_name} (Month {month_num}/12)</h4>"
+        f"{pending_note}"
+        f"<p style='margin:4px 0;'><b>Direct Submit Link:</b> <a href='{submit_url}'>{submit_url}</a></p>"
+        f"<p style='margin:4px 0;'><b>SaaS App Link:</b> <a href='{SAAS_PROFILE['url']}'>{SAAS_PROFILE['url']}</a></p>"
+        f"<p style='margin:4px 0;'><b>English Demo:</b> <a href='{SAAS_PROFILE['english_demo_url']}'>{SAAS_PROFILE['english_demo_url']}</a></p>"
+        f"<p style='margin:4px 0;'><b>Hindi Demo:</b> <a href='{SAAS_PROFILE['hindi_demo_url']}'>{SAAS_PROFILE['hindi_demo_url']}</a></p>"
+        f"<p style='margin:4px 0;'><b>Tagline:</b> {draft.get('tagline', '')}</p>"
+        f"<p style='margin:4px 0;'><b>Title:</b> {draft.get('title', '')}</p>"
+        f"<p style='margin:4px 0;'><b>Tags:</b> {draft.get('tags', '')}</p>"
+        f"<div style='background:#fff;border:1px solid #e5e5e5;padding:10px;margin-top:8px;border-radius:6px;'>"
+        f"<b>Ready-to-Paste Copy:</b><br><br>{escaped_body}"
+        f"</div>"
+        f"</div>"
+    )
+
+
 def run_agent():
     platforms = load_platforms()
     todays_batch = get_todays_5_platforms(platforms)
@@ -303,6 +351,15 @@ def run_agent():
                 status_badge = f"✅ <b>Auto-Published:</b> <a href='{info}'>{info}</a>" if info.startswith("http") else f"✅ <b>{info}</b>"
             else:
                 status_badge = f"⚠️ <b>Auto-Publish Pending:</b> {info}"
+                assisted_cards.append(
+                    build_ready_to_paste_card(
+                        platform_name=p["name"],
+                        month_num=month_num,
+                        draft=draft,
+                        submit_url=p.get("submit_url", SAAS_PROFILE["url"]),
+                        pending_reason=f"Auto-publish pending ({info}) — ready-to-paste copy included below."
+                    )
+                )
 
             auto_rows.append(
                 f"<li style='margin-bottom:12px;'>"
@@ -319,18 +376,13 @@ def run_agent():
             history.append(f"M{month_num}: {angle}")
             p["past_angles"] = history[-12:]
 
-            escaped_body = draft["body"].replace("\n", "<br>")
             assisted_cards.append(
-                f"<div style='border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:16px;background:#fafafa;'>"
-                f"<h4 style='margin:0 0 8px 0;'>📌 {p['name']} (Month {month_num}/12)</h4>"
-                f"<p style='margin:4px 0;'><b>Direct Submit Link:</b> <a href='{submit_url}'>{submit_url}</a></p>"
-                f"<p style='margin:4px 0;'><b>Tagline:</b> {draft.get('tagline', '')}</p>"
-                f"<p style='margin:4px 0;'><b>Title:</b> {draft['title']}</p>"
-                f"<p style='margin:4px 0;'><b>Tags:</b> {draft.get('tags', '')}</p>"
-                f"<div style='background:#fff;border:1px solid #e5e5e5;padding:10px;margin-top:8px;border-radius:6px;'>"
-                f"<b>Ready-to-Paste Copy:</b><br><br>{escaped_body}"
-                f"</div>"
-                f"</div>"
+                build_ready_to_paste_card(
+                    platform_name=p["name"],
+                    month_num=month_num,
+                    draft=draft,
+                    submit_url=submit_url
+                )
             )
 
     save_platforms(platforms)
