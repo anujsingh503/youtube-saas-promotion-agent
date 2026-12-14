@@ -37,6 +37,41 @@ SAAS_PROFILE = {
     ]
 }
 
+# Direct posting/submission URLs for common platforms (used if platforms.json lacks submit_url)
+PLATFORM_SUBMIT_URLS = {
+    "dev.to": "https://dev.to/new",
+    "hashnode": "https://hashnode.com/draft",
+    "linkedin": "https://www.linkedin.com/feed/",
+    "medium": "https://medium.com/new-story",
+    "wordpress": "https://wordpress.com/post",
+    "x": "https://x.com/compose/post",
+    "twitter": "https://x.com/compose/post",
+    "reddit": "https://www.reddit.com/submit",
+    "product hunt": "https://www.producthunt.com/posts/new",
+    "indie hackers": "https://www.indiehackers.com/new-post",
+    "hacker news": "https://news.ycombinator.com/submit",
+    "quora": "https://www.quora.com/",
+    "facebook": "https://www.facebook.com/",
+    "threads": "https://www.threads.net/",
+    "pinterest": "https://www.pinterest.com/pin-creation-tool/",
+    "tumblr": "https://www.tumblr.com/new/text",
+    "blogger": "https://www.blogger.com/",
+    "substack": "https://substack.com/publish/post",
+    "peerlist": "https://peerlist.io/scroll",
+    "daily.dev": "https://app.daily.dev/",
+    "hackernoon": "https://app.hackernoon.com/new",
+    "g2": "https://www.g2.com/products/new",
+    "capterra": "https://www.capterra.com/vendors/sign-up",
+    "alternativeTo": "https://alternativeto.net/manage-item/",
+    "alternativeto": "https://alternativeto.net/manage-item/",
+    "betalist": "https://betalist.com/submit",
+    "launching next": "https://www.launchingnext.com/submit/",
+    "saashub": "https://www.saashub.com/services/submit",
+    "toolify": "https://www.toolify.ai/submit",
+    "there's an ai for that": "https://theresanaiforthat.com/submit/",
+    "futurepedia": "https://www.futurepedia.io/submit-tool"
+}
+
 MONTHLY_ANGLES = [
     "First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses.",
     "One Long Script to Titles & Shorts: Turning a single script into high-CTR title ideas and Shorts clips.",
@@ -73,6 +108,22 @@ def load_platforms(path="platforms.json"):
 def save_platforms(platforms, path="platforms.json"):
     with open(path, "w", encoding="utf-8") as f:
         json.dump(platforms[:MAX_TOTAL_PLATFORMS], f, indent=2, ensure_ascii=False)
+
+
+def resolve_platform_submit_url(platform_obj):
+    raw_submit = (platform_obj.get("submit_url") or platform_obj.get("url") or "").strip()
+    if raw_submit and raw_submit.rstrip("/") != SAAS_PROFILE["url"].rstrip("/"):
+        return raw_submit
+
+    name_key = (platform_obj.get("name") or "").strip().lower()
+    if name_key in PLATFORM_SUBMIT_URLS:
+        if name_key == "wordpress" and os.getenv("WORDPRESS_SITE_URL"):
+            return f"{os.getenv('WORDPRESS_SITE_URL').rstrip('/')}/wp-admin/post-new.php"
+        return PLATFORM_SUBMIT_URLS[name_key]
+
+    # Fallback: Google search link directly to that platform's submit/post page
+    query = requests.utils.quote(f"{platform_obj.get('name', '')} submit post")
+    return f"https://www.google.com/search?q={query}"
 
 
 def get_todays_5_platforms(platforms):
@@ -185,7 +236,6 @@ Instructions:
         except Exception as e:
             last_err = e
 
-    # Fallback draft so workflow never crashes if JSON fails twice
     fallback_body = ensure_links_in_body(
         f"Check out {SAAS_PROFILE['name']} — {angle}\n\n"
         f"Analyze your YouTube scripts or opening transcripts for Hook Score (0-100), "
@@ -354,7 +404,12 @@ def build_ready_to_paste_card(platform_name, month_num, draft, submit_url, pendi
         f"<div style='border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:16px;background:#fafafa;'>"
         f"<h4 style='margin:0 0 8px 0;'>📌 {platform_name} (Month {month_num}/12)</h4>"
         f"{pending_note}"
-        f"<p style='margin:4px 0;'><b>Direct Submit Link:</b> <a href='{submit_url}'>{submit_url}</a></p>"
+        f"<p style='margin:6px 0;'>"
+        f"<a href='{submit_url}' target='_blank' style='display:inline-block;background:#1a73e8;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none;font-weight:bold;'>"
+        f"👉 Open {platform_name} Post Page"
+        f"</a>"
+        f"</p>"
+        f"<p style='margin:4px 0;'><b>Platform Post URL:</b> <a href='{submit_url}'>{submit_url}</a></p>"
         f"<p style='margin:4px 0;'><b>SaaS App Link:</b> <a href='{SAAS_PROFILE['url']}'>{SAAS_PROFILE['url']}</a></p>"
         f"<p style='margin:4px 0;'><b>English Demo:</b> <a href='{SAAS_PROFILE['english_demo_url']}'>{SAAS_PROFILE['english_demo_url']}</a></p>"
         f"<p style='margin:4px 0;'><b>Hindi Demo:</b> <a href='{SAAS_PROFILE['hindi_demo_url']}'>{SAAS_PROFILE['hindi_demo_url']}</a></p>"
@@ -382,6 +437,7 @@ def run_agent():
         angle = MONTHLY_ANGLES[(month_num - 1) % len(MONTHLY_ANGLES)]
         draft = generate_platform_post(p, month_num, angle)
         mode = p.get("mode", "assisted_gmail")
+        platform_post_url = resolve_platform_submit_url(p)
 
         if mode == "auto_api":
             success, info = publish_to_platform(p["name"], draft["title"], draft["body"])
@@ -394,26 +450,29 @@ def run_agent():
                 p["past_angles"] = history[-12:]
                 status_badge = f"✅ <b>Auto-Published:</b> <a href='{info}'>{info}</a>" if info.startswith("http") else f"✅ <b>{info}</b>"
             else:
-                status_badge = f"⚠️ <b>Auto-Publish Pending:</b> {info}"
+                status_badge = (
+                    f"⚠️ <b>Auto-Publish Pending:</b> {info} | "
+                    f"<a href='{platform_post_url}'>Open {p['name']} Post Page</a>"
+                )
                 assisted_cards.append(
                     build_ready_to_paste_card(
                         platform_name=p["name"],
                         month_num=month_num,
                         draft=draft,
-                        submit_url=p.get("submit_url", SAAS_PROFILE["url"]),
-                        pending_reason=f"Auto-publish pending ({info}) — ready-to-paste copy included below."
+                        submit_url=platform_post_url,
+                        pending_reason=f"Auto-publish pending ({info}) — click button below to open {p['name']} and paste."
                     )
                 )
 
             auto_rows.append(
                 f"<li style='margin-bottom:12px;'>"
-                f"<b>{p['name']}</b> (Month {month_num}/12)<br>"
+                f"<b>{p['name']}</b> (Month {month_num}/12) — "
+                f"<a href='{platform_post_url}'>Post Page Link</a><br>"
                 f"<i>Title:</i> {draft['title']}<br>"
                 f"{status_badge}"
                 f"</li>"
             )
         else:
-            submit_url = p.get("submit_url", SAAS_PROFILE["url"])
             p["last_posted"] = today_str
             p["cycle_count"] = month_num
             history = p.get("past_angles", [])
@@ -425,7 +484,7 @@ def run_agent():
                     platform_name=p["name"],
                     month_num=month_num,
                     draft=draft,
-                    submit_url=submit_url
+                    submit_url=platform_post_url
                 )
             )
 
@@ -447,7 +506,7 @@ def run_agent():
         {''.join(auto_rows) if auto_rows else '<li>Aaj ke batch mein koi auto-API platform nahi tha.</li>'}
       </ul>
       <hr>
-      <h3>2. Click & Paste Submissions (Bas Link Kholein aur Paste Karein)</h3>
+      <h3>2. Click & Paste Submissions (Button ya Link Par Click Karein aur Paste Karein)</h3>
       {''.join(assisted_cards) if assisted_cards else '<p>Aaj ke batch mein koi manual click-and-paste platform nahi tha.</p>'}
     </div>
     """
