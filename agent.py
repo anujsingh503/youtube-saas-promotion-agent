@@ -10,7 +10,7 @@ from google.genai import types
 
 # Fixed Receiver & SaaS Configuration
 REPORT_RECEIVER_EMAIL = "anuj.singh01287@gmail.com"
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 SAAS_PROFILE = {
     "name": "YouTube Hook & Retention Studio",
