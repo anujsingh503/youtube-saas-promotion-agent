@@ -5,12 +5,12 @@ from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import requests
-from openai import OpenAI
-
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+from google import genai
+from google.genai import types
 
 # Fixed Receiver & SaaS Configuration
 REPORT_RECEIVER_EMAIL = "anuj.singh01287@gmail.com"
+GEMINI_MODEL = "gemini-2.5-flash"
 
 SAAS_PROFILE = {
     "name": "YouTube Hook & Retention Studio",
@@ -47,6 +47,13 @@ MAX_TOTAL_PLATFORMS = 150
 MAX_CYCLES = 12
 
 
+def get_gemini_client():
+    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+    if not api_key:
+        raise ValueError("Missing GEMINI_API_KEY in environment / GitHub Secrets")
+    return genai.Client(api_key=api_key)
+
+
 def load_platforms(path="platforms.json"):
     if not os.path.exists(path):
         return []
@@ -72,6 +79,8 @@ def get_todays_5_platforms(platforms):
 
 
 def generate_platform_post(platform, month_number, angle):
+    client = get_gemini_client()
+
     utm_source = platform["name"].lower().replace(".", "").replace(" ", "_").replace("/", "_")
     tracked_url = f"{SAAS_PROFILE['url']}?utm_source={utm_source}&utm_medium=daily_agent&utm_campaign=month_{month_number}"
 
@@ -112,19 +121,17 @@ Instructions:
 2. Focus clearly on "This Month's Angle" so repeat monthly cycles feel completely fresh.
 3. Naturally mention "{SAAS_PROFILE['free_trial']}" and relevant pricing without hype clichés.
 4. Keep "body" strictly under {platform['max_words']} words.
-5. Return strictly valid JSON with keys:
-   - "title": catchy post title or product name + hook
-   - "tagline": 1-line punchy tagline (under 80 chars, useful for directories)
-   - "body": ready-to-publish or ready-to-paste description/post text
-   - "tags": comma-separated relevant tags (5 tags max)
+5. Return strictly valid JSON with keys: "title", "tagline", "body", "tags".
 """
 
-    res = client.chat.completions.create(
-        model="gpt-4o-mini",
-        response_format={"type": "json_object"},
-        messages=[{"role": "user", "content": prompt}]
+    response = client.models.generate_content(
+        model=GEMINI_MODEL,
+        contents=prompt,
+        config=types.GenerateContentConfig(
+            response_mime_type="application/json"
+        ),
     )
-    return json.loads(res.choices[0].message.content)
+    return json.loads(response.text)
 
 
 def publish_to_platform(platform_name, title, body):
@@ -305,7 +312,6 @@ def run_agent():
                 f"</li>"
             )
         else:
-            # Assisted Gmail Mode: Send ready-to-paste copy + direct submit link and advance cycle
             submit_url = p.get("submit_url", SAAS_PROFILE["url"])
             p["last_posted"] = today_str
             p["cycle_count"] = month_num
