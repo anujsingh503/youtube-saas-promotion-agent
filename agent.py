@@ -1,0 +1,360 @@
+import json
+import os
+import smtplib
+from datetime import datetime
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+import requests
+from openai import OpenAI
+
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+
+# Fixed Receiver & SaaS Configuration
+REPORT_RECEIVER_EMAIL = "anuj.singh01287@gmail.com"
+
+SAAS_PROFILE = {
+    "name": "YouTube Hook & Retention Studio",
+    "slug": "youtube-growth-saas",
+    "founder": "Anuj Kumar Singh",
+    "support_email": "anujs503@gmail.com",
+    "url": "https://youtube-hook-retention-studio.vercel.app",
+    "english_demo_url": "https://www.youtube.com/watch?v=xGweW6ctHxM",
+    "hindi_demo_url": "https://www.youtube.com/watch?v=wyc5I5GbKTQ",
+    "free_trial": "2 free script analyses on signup",
+    "pricing": "INR: ₹199 (Weekly), ₹299 (15 Days), ₹499 (Monthly) | US/International: $12/month",
+    "max_script_chars": 15000,
+    "niches": ["Tech & AI", "Finance", "Gaming", "Education", "Infotainment"],
+    "features": [
+        "Niche-specific script, bullet points, or rough transcript analysis (up to 15,000 characters)",
+        "Hook Score (0-100)",
+        "First 30-second Drop-Off Risks identification",
+        "Rewritten Hooks in multiple styles",
+        "High-CTR Title Ideas",
+        "YouTube Shorts clips extraction (ideas, lines, captions)",
+        "Shareable Report Link (/report/[reportId]) for teams, editors, and clients"
+    ]
+}
+
+MONTHLY_ANGLES = [
+    "First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses.",
+    "One Long Script to Titles & Shorts: Turning a single script into high-CTR title ideas and Shorts clips.",
+    "Team, Editor & Client Workflow: Using shareable /report/[reportId] links for faster script feedback.",
+    "Flexible Creator Pricing (No Long-Term Lock-In): ₹199 Weekly, ₹299 15-Day, ₹499 Monthly, or $12/month for US creators."
+]
+
+DAILY_PLATFORM_LIMIT = 5
+MAX_TOTAL_PLATFORMS = 150
+MAX_CYCLES = 12
+
+
+def load_platforms(path="platforms.json"):
+    if not os.path.exists(path):
+        return []
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_platforms(platforms, path="platforms.json"):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(platforms[:MAX_TOTAL_PLATFORMS], f, indent=2, ensure_ascii=False)
+
+
+def get_todays_5_platforms(platforms):
+    today = datetime.now().date()
+    eligible = []
+    for p in platforms[:MAX_TOTAL_PLATFORMS]:
+        if p.get("cycle_count", 0) >= MAX_CYCLES:
+            continue
+        last_date = datetime.strptime(p.get("last_posted", "2000-01-01"), "%Y-%m-%d").date()
+        if (today - last_date).days >= p.get("cooldown_days", 30):
+            eligible.append(p)
+    return eligible[:DAILY_PLATFORM_LIMIT]
+
+
+def generate_platform_post(platform, month_number, angle):
+    utm_source = platform["name"].lower().replace(".", "").replace(" ", "_").replace("/", "_")
+    tracked_url = f"{SAAS_PROFILE['url']}?utm_source={utm_source}&utm_medium=daily_agent&utm_campaign=month_{month_number}"
+
+    is_hindi = platform.get("language", "en").lower() == "hi"
+    demo_url = SAAS_PROFILE["hindi_demo_url"] if is_hindi else SAAS_PROFILE["english_demo_url"]
+    demo_label = "Hindi Walkthrough Demo" if is_hindi else "2-Minute Walkthrough Demo"
+
+    demo_instruction = (
+        f"Include this {demo_label} link naturally: {demo_url}"
+        if platform.get("allow_demo_link", True)
+        else "Use only the main product link."
+    )
+
+    past_summary = "; ".join(platform.get("past_angles", [])[-3:]) or "None yet"
+
+    prompt = f"""
+You are a growth copywriter promoting "{SAAS_PROFILE['name']}" (founded by {SAAS_PROFILE['founder']}).
+
+Target Platform: {platform['name']}
+Submission Mode: {platform.get('mode', 'assisted_gmail')}
+Target Audience: {platform['audience']}
+Platform Rule: {platform['rule']}
+Max Words: {platform['max_words']}
+Cycle Month: Month {month_number} of 12
+This Month's Angle: {angle}
+Previous Angles Used Here: {past_summary}
+Link Policy: {demo_instruction}
+
+Product Facts:
+- Product URL: {tracked_url}
+- Free Trial: {SAAS_PROFILE['free_trial']}
+- Pricing: {SAAS_PROFILE['pricing']}
+- Core Features: {', '.join(SAAS_PROFILE['features'])}
+- Supported Niches: {', '.join(SAAS_PROFILE['niches'])}
+
+Instructions:
+1. Write a compelling, non-spammy submission/post tailored to {platform['name']} and its audience.
+2. Focus clearly on "This Month's Angle" so repeat monthly cycles feel completely fresh.
+3. Naturally mention "{SAAS_PROFILE['free_trial']}" and relevant pricing without hype clichés.
+4. Keep "body" strictly under {platform['max_words']} words.
+5. Return strictly valid JSON with keys:
+   - "title": catchy post title or product name + hook
+   - "tagline": 1-line punchy tagline (under 80 chars, useful for directories)
+   - "body": ready-to-publish or ready-to-paste description/post text
+   - "tags": comma-separated relevant tags (5 tags max)
+"""
+
+    res = client.chat.completions.create(
+        model="gpt-4o-mini",
+        response_format={"type": "json_object"},
+        messages=[{"role": "user", "content": prompt}]
+    )
+    return json.loads(res.choices[0].message.content)
+
+
+def publish_to_platform(platform_name, title, body):
+    name = platform_name.lower()
+
+    if name == "dev.to":
+        api_key = os.getenv("DEVTO_API_KEY")
+        if not api_key:
+            return False, "DEVTO_API_KEY not set in secrets"
+        r = requests.post(
+            "https://dev.to/api/articles",
+            headers={"api-key": api_key, "Content-Type": "application/json"},
+            json={
+                "article": {
+                    "title": title,
+                    "published": True,
+                    "body_markdown": body,
+                    "tags": ["youtube", "ai", "contentcreators", "saas"]
+                }
+            },
+            timeout=25
+        )
+        if r.status_code in (200, 201):
+            return True, r.json().get("url", "Published on DEV.to")
+        return False, f"DEV.to API error ({r.status_code})"
+
+    if name == "hashnode":
+        token = os.getenv("HASHNODE_TOKEN")
+        pub_id = os.getenv("HASHNODE_PUBLICATION_ID")
+        if not token or not pub_id:
+            return False, "HASHNODE_TOKEN or HASHNODE_PUBLICATION_ID not set"
+        query = """
+        mutation PublishPost($input: PublishPostInput!) {
+          publishPost(input: $input) { post { url } }
+        }
+        """
+        r = requests.post(
+            "https://gql.hashnode.com/",
+            headers={"Authorization": token, "Content-Type": "application/json"},
+            json={
+                "query": query,
+                "variables": {
+                    "input": {
+                        "title": title,
+                        "contentMarkdown": body,
+                        "publicationId": pub_id
+                    }
+                }
+            },
+            timeout=25
+        )
+        url = r.json().get("data", {}).get("publishPost", {}).get("post", {}).get("url")
+        if url:
+            return True, url
+        return False, "Hashnode publish failed"
+
+    if name == "linkedin":
+        token = os.getenv("LINKEDIN_ACCESS_TOKEN")
+        author_urn = os.getenv("LINKEDIN_AUTHOR_URN")
+        if not token or not author_urn:
+            return False, "LINKEDIN_ACCESS_TOKEN or LINKEDIN_AUTHOR_URN not set"
+        r = requests.post(
+            "https://api.linkedin.com/v2/ugcPosts",
+            headers={
+                "Authorization": f"Bearer {token}",
+                "Content-Type": "application/json",
+                "X-Restli-Protocol-Version": "2.0.0"
+            },
+            json={
+                "author": author_urn,
+                "lifecycleState": "PUBLISHED",
+                "specificContent": {
+                    "com.linkedin.ugc.ShareContent": {
+                        "shareCommentary": {"text": f"{title}\n\n{body}"},
+                        "shareMediaCategory": "NONE"
+                    }
+                },
+                "visibility": {"com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC"}
+            },
+            timeout=25
+        )
+        if r.status_code in (200, 201):
+            return True, "Published on LinkedIn"
+        return False, f"LinkedIn API error ({r.status_code})"
+
+    if name == "medium":
+        token = os.getenv("MEDIUM_TOKEN")
+        user_id = os.getenv("MEDIUM_USER_ID")
+        if not token or not user_id:
+            return False, "MEDIUM_TOKEN or MEDIUM_USER_ID not set"
+        r = requests.post(
+            f"https://api.medium.com/v1/users/{user_id}/posts",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json={
+                "title": title,
+                "contentFormat": "markdown",
+                "content": f"# {title}\n\n{body}",
+                "tags": ["youtube", "ai", "content-creation", "video-marketing"],
+                "publishStatus": "public"
+            },
+            timeout=25
+        )
+        if r.status_code in (200, 201):
+            return True, r.json().get("data", {}).get("url", "Published on Medium")
+        return False, f"Medium API error ({r.status_code})"
+
+    if name == "wordpress":
+        site_url = os.getenv("WORDPRESS_SITE_URL")
+        wp_user = os.getenv("WORDPRESS_USERNAME")
+        wp_app_pass = os.getenv("WORDPRESS_APP_PASSWORD")
+        if not site_url or not wp_user or not wp_app_pass:
+            return False, "WordPress credentials not set"
+        endpoint = f"{site_url.rstrip('/')}/wp-json/wp/v2/posts"
+        r = requests.post(
+            endpoint,
+            auth=(wp_user, wp_app_pass),
+            json={"title": title, "content": body, "status": "publish"},
+            timeout=25
+        )
+        if r.status_code in (200, 201):
+            return True, r.json().get("link", "Published on WordPress")
+        return False, f"WordPress API error ({r.status_code})"
+
+    return False, "Connector not configured"
+
+
+def send_gmail_report(subject, html_body):
+    smtp_user = os.getenv("GMAIL_SENDER_EMAIL")
+    smtp_app_password = os.getenv("GMAIL_APP_PASSWORD")
+    if not smtp_user or not smtp_app_password:
+        print("Gmail SMTP secrets not set. Printing report:\n", html_body)
+        return
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = subject
+    msg["From"] = smtp_user
+    msg["To"] = REPORT_RECEIVER_EMAIL
+    msg.attach(MIMEText(html_body, "html"))
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
+        server.login(smtp_user, smtp_app_password)
+        server.sendmail(smtp_user, REPORT_RECEIVER_EMAIL, msg.as_string())
+
+
+def run_agent():
+    platforms = load_platforms()
+    todays_batch = get_todays_5_platforms(platforms)
+    today_str = datetime.now().strftime("%Y-%m-%d")
+
+    auto_rows = []
+    assisted_cards = []
+    auto_published_count = 0
+
+    for p in todays_batch:
+        month_num = p.get("cycle_count", 0) + 1
+        angle = MONTHLY_ANGLES[(month_num - 1) % len(MONTHLY_ANGLES)]
+        draft = generate_platform_post(p, month_num, angle)
+        mode = p.get("mode", "assisted_gmail")
+
+        if mode == "auto_api":
+            success, info = publish_to_platform(p["name"], draft["title"], draft["body"])
+            if success:
+                auto_published_count += 1
+                p["last_posted"] = today_str
+                p["cycle_count"] = month_num
+                history = p.get("past_angles", [])
+                history.append(f"M{month_num}: {angle}")
+                p["past_angles"] = history[-12:]
+                status_badge = f"✅ <b>Auto-Published:</b> <a href='{info}'>{info}</a>" if info.startswith("http") else f"✅ <b>{info}</b>"
+            else:
+                status_badge = f"⚠️ <b>Auto-Publish Pending:</b> {info}"
+
+            auto_rows.append(
+                f"<li style='margin-bottom:12px;'>"
+                f"<b>{p['name']}</b> (Month {month_num}/12)<br>"
+                f"<i>Title:</i> {draft['title']}<br>"
+                f"{status_badge}"
+                f"</li>"
+            )
+        else:
+            # Assisted Gmail Mode: Send ready-to-paste copy + direct submit link and advance cycle
+            submit_url = p.get("submit_url", SAAS_PROFILE["url"])
+            p["last_posted"] = today_str
+            p["cycle_count"] = month_num
+            history = p.get("past_angles", [])
+            history.append(f"M{month_num}: {angle}")
+            p["past_angles"] = history[-12:]
+
+            escaped_body = draft["body"].replace("\n", "<br>")
+            assisted_cards.append(
+                f"<div style='border:1px solid #ddd;border-radius:8px;padding:14px;margin-bottom:16px;background:#fafafa;'>"
+                f"<h4 style='margin:0 0 8px 0;'>📌 {p['name']} (Month {month_num}/12)</h4>"
+                f"<p style='margin:4px 0;'><b>Direct Submit Link:</b> <a href='{submit_url}'>{submit_url}</a></p>"
+                f"<p style='margin:4px 0;'><b>Tagline:</b> {draft.get('tagline', '')}</p>"
+                f"<p style='margin:4px 0;'><b>Title:</b> {draft['title']}</p>"
+                f"<p style='margin:4px 0;'><b>Tags:</b> {draft.get('tags', '')}</p>"
+                f"<div style='background:#fff;border:1px solid #e5e5e5;padding:10px;margin-top:8px;border-radius:6px;'>"
+                f"<b>Ready-to-Paste Copy:</b><br><br>{escaped_body}"
+                f"</div>"
+                f"</div>"
+            )
+
+    save_platforms(platforms)
+
+    html_report = f"""
+    <div style="font-family:Arial,sans-serif;line-height:1.5;color:#222;max-width:720px;">
+      <h2>Daily SaaS Promotion Report ({today_str})</h2>
+      <p>
+        <b>Product:</b> {SAAS_PROFILE['name']}<br>
+        <b>App URL:</b> <a href="{SAAS_PROFILE['url']}">{SAAS_PROFILE['url']}</a><br>
+        <b>English Demo:</b> <a href="{SAAS_PROFILE['english_demo_url']}">{SAAS_PROFILE['english_demo_url']}</a><br>
+        <b>Hindi Demo:</b> <a href="{SAAS_PROFILE['hindi_demo_url']}">{SAAS_PROFILE['hindi_demo_url']}</a><br>
+        <b>Today's Batch:</b> {len(todays_batch)} Platforms ({auto_published_count} Auto-Published, {len(assisted_cards)} Ready-to-Paste)
+      </p>
+      <hr>
+      <h3>1. Auto-Published Platforms</h3>
+      <ul>
+        {''.join(auto_rows) if auto_rows else '<li>Aaj ke batch mein koi auto-API platform nahi tha.</li>'}
+      </ul>
+      <hr>
+      <h3>2. Click & Paste Submissions (Bas Link Kholein aur Paste Karein)</h3>
+      {''.join(assisted_cards) if assisted_cards else '<p>Aaj ke batch mein koi manual click-and-paste platform nahi tha.</p>'}
+    </div>
+    """
+
+    send_gmail_report(
+        subject=f"Daily SaaS Promotion ({today_str}) — {auto_published_count} Auto + {len(assisted_cards)} Ready-to-Paste",
+        html_body=html_report
+    )
+
+
+if __name__ == "__main__":
+    run_agent()
