@@ -1,10 +1,12 @@
 import json
 import os
+import re
 import smtplib
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import requests
+from pydantic import BaseModel
 from google import genai
 from google.genai import types
 
@@ -45,6 +47,13 @@ MONTHLY_ANGLES = [
 DAILY_PLATFORM_LIMIT = 5
 MAX_TOTAL_PLATFORMS = 150
 MAX_CYCLES = 12
+
+
+class PostDraft(BaseModel):
+    title: str
+    tagline: str
+    body: str
+    tags: list[str]
 
 
 def get_gemini_client():
@@ -99,6 +108,16 @@ def ensure_links_in_body(body_text, tracked_url):
     return text
 
 
+def safe_parse_json(raw_text):
+    cleaned = (raw_text or "").strip()
+    cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+    cleaned = re.sub(r"\s*```$", "", cleaned)
+    try:
+        return json.loads(cleaned)
+    except json.JSONDecodeError:
+        return json.loads(cleaned, strict=False)
+
+
 def generate_platform_post(platform, month_number, angle):
     client = get_gemini_client()
 
@@ -143,19 +162,44 @@ Instructions:
    - English Demo Link ({SAAS_PROFILE['english_demo_url']})
    - Hindi Demo Link ({SAAS_PROFILE['hindi_demo_url']})
 5. Keep "body" strictly under {platform['max_words']} words.
-6. Return strictly valid JSON with keys: "title", "tagline", "body", "tags".
+6. Avoid unescaped double quotes inside body text; use single quotes if quoting phrases.
 """
 
-    response = client.models.generate_content(
-        model=GEMINI_MODEL,
-        contents=prompt,
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json"
-        ),
+    last_err = None
+    for attempt in range(2):
+        try:
+            response = client.models.generate_content(
+                model=GEMINI_MODEL,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=PostDraft,
+                    temperature=0.7
+                ),
+            )
+            data = safe_parse_json(response.text)
+            data["body"] = ensure_links_in_body(data.get("body", ""), tracked_url)
+            if isinstance(data.get("tags"), list):
+                data["tags"] = ", ".join(str(t) for t in data["tags"])
+            return data
+        except Exception as e:
+            last_err = e
+
+    # Fallback draft so workflow never crashes if JSON fails twice
+    fallback_body = ensure_links_in_body(
+        f"Check out {SAAS_PROFILE['name']} — {angle}\n\n"
+        f"Analyze your YouTube scripts or opening transcripts for Hook Score (0-100), "
+        f"first 30-second drop-off risks, rewritten hooks, high-CTR titles, and Shorts clips. "
+        f"Includes {SAAS_PROFILE['free_trial']}.",
+        tracked_url
     )
-    data = json.loads(response.text)
-    data["body"] = ensure_links_in_body(data.get("body", ""), tracked_url)
-    return data
+    print(f"Warning: JSON generation fallback used for {platform['name']}: {last_err}")
+    return {
+        "title": f"{SAAS_PROFILE['name']}: Improve First 30-Second Retention",
+        "tagline": "AI Hook Score, Drop-Off Risk Analyzer & Shorts Extractor for YouTube Creators",
+        "body": fallback_body,
+        "tags": "youtube, ai, creators, saas"
+    }
 
 
 def publish_to_platform(platform_name, title, body):
