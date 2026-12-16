@@ -8,9 +8,11 @@
     "rule": "Practical YouTube hook & first 30s retention article.",
     "max_words": 400,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-16",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Hashnode",
@@ -21,9 +23,11 @@
     "rule": "Actionable guide on script analysis, titles, and Shorts extraction.",
     "max_words": 450,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-16",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "LinkedIn",
@@ -34,9 +38,11 @@
     "rule": "Concise post on shareable /report/[reportId] script workflows.",
     "max_words": 220,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-16",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Medium",
@@ -47,9 +53,11 @@
     "rule": "Story-driven post on viewer drop-off psychology.",
     "max_words": 450,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-16",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "WordPress",
@@ -60,9 +68,11 @@
     "rule": "Structured workflow breakdown with bullet points.",
     "max_words": 450,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-16",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Product Hunt",
