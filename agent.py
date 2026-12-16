@@ -3,6 +3,7 @@ import os
 import re
 import smtplib
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 import requests
@@ -10,9 +11,10 @@ from pydantic import BaseModel
 from google import genai
 from google.genai import types
 
-# Fixed Receiver & SaaS Configuration
+# Fixed Receiver, Timezone & SaaS Configuration
 REPORT_RECEIVER_EMAIL = "anuj.singh01287@gmail.com"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+IST = ZoneInfo("Asia/Kolkata")
 
 SAAS_PROFILE = {
     "name": "YouTube Hook & Retention Studio",
@@ -62,7 +64,6 @@ PLATFORM_SUBMIT_URLS = {
     "hackernoon": "https://app.hackernoon.com/new",
     "g2": "https://www.g2.com/products/new",
     "capterra": "https://www.capterra.com/vendors/sign-up",
-    "alternativeTo": "https://alternativeto.net/manage-item/",
     "alternativeto": "https://alternativeto.net/manage-item/",
     "betalist": "https://betalist.com/submit",
     "launching next": "https://www.launchingnext.com/submit/",
@@ -121,13 +122,12 @@ def resolve_platform_submit_url(platform_obj):
             return f"{os.getenv('WORDPRESS_SITE_URL').rstrip('/')}/wp-admin/post-new.php"
         return PLATFORM_SUBMIT_URLS[name_key]
 
-    # Fallback: Google search link directly to that platform's submit/post page
     query = requests.utils.quote(f"{platform_obj.get('name', '')} submit post")
     return f"https://www.google.com/search?q={query}"
 
 
 def get_todays_5_platforms(platforms):
-    today = datetime.now().date()
+    today = datetime.now(IST).date()
     eligible = []
     for p in platforms[:MAX_TOTAL_PLATFORMS]:
         if p.get("cycle_count", 0) >= MAX_CYCLES:
@@ -423,10 +423,18 @@ def build_ready_to_paste_card(platform_name, month_num, draft, submit_url, pendi
     )
 
 
+def mark_platform_processed(platform_obj, today_str, month_num, angle):
+    platform_obj["last_posted"] = today_str
+    platform_obj["cycle_count"] = month_num
+    history = platform_obj.get("past_angles", [])
+    history.append(f"M{month_num}: {angle}")
+    platform_obj["past_angles"] = history[-12:]
+
+
 def run_agent():
     platforms = load_platforms()
     todays_batch = get_todays_5_platforms(platforms)
-    today_str = datetime.now().strftime("%Y-%m-%d")
+    today_str = datetime.now(IST).strftime("%Y-%m-%d")
 
     auto_rows = []
     assisted_cards = []
@@ -441,13 +449,11 @@ def run_agent():
 
         if mode == "auto_api":
             success, info = publish_to_platform(p["name"], draft["title"], draft["body"])
+            # Update cooldown whether auto-published OR delivered as ready-to-paste copy
+            mark_platform_processed(p, today_str, month_num, angle)
+
             if success:
                 auto_published_count += 1
-                p["last_posted"] = today_str
-                p["cycle_count"] = month_num
-                history = p.get("past_angles", [])
-                history.append(f"M{month_num}: {angle}")
-                p["past_angles"] = history[-12:]
                 status_badge = f"✅ <b>Auto-Published:</b> <a href='{info}'>{info}</a>" if info.startswith("http") else f"✅ <b>{info}</b>"
             else:
                 status_badge = (
@@ -473,12 +479,7 @@ def run_agent():
                 f"</li>"
             )
         else:
-            p["last_posted"] = today_str
-            p["cycle_count"] = month_num
-            history = p.get("past_angles", [])
-            history.append(f"M{month_num}: {angle}")
-            p["past_angles"] = history[-12:]
-
+            mark_platform_processed(p, today_str, month_num, angle)
             assisted_cards.append(
                 build_ready_to_paste_card(
                     platform_name=p["name"],
@@ -492,7 +493,7 @@ def run_agent():
 
     html_report = f"""
     <div style="font-family:Arial,sans-serif;line-height:1.5;color:#222;max-width:720px;">
-      <h2>Daily SaaS Promotion Report ({today_str})</h2>
+      <h2>Daily SaaS Promotion Report ({today_str} IST)</h2>
       <p>
         <b>Product:</b> {SAAS_PROFILE['name']}<br>
         <b>App URL:</b> <a href="{SAAS_PROFILE['url']}">{SAAS_PROFILE['url']}</a><br>
