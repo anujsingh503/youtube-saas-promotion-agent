@@ -164,9 +164,11 @@
     "rule": "Founder story + product breakdown by Anuj Kumar Singh.",
     "max_words": 260,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-18",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Toolify.ai",
@@ -178,9 +180,11 @@
     "rule": "Keyword-rich AI tool summary for YouTube scripts and Shorts.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-18",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "TopAI.tools",
@@ -192,9 +196,11 @@
     "rule": "Clear feature-bullet directory description.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-18",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "AI Scout",
@@ -206,9 +212,11 @@
     "rule": "Concise overview of Hook Score and 30s drop-off risks.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-18",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "FutureTools",
@@ -220,9 +228,11 @@
     "rule": "Direct, no-fluff summary of what the tool does in 10 seconds.",
     "max_words": 140,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-18",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "AlternativeTo",
