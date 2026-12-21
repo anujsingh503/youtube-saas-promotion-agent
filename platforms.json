@@ -404,9 +404,11 @@
     "rule": "Show HN: plain technical explanation, zero marketing buzzwords.",
     "max_words": 180,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-21",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Reddit r/NewTubers",
@@ -418,9 +420,11 @@
     "rule": "Value-first advice on fixing first 30s drop-off; mention tool gently at end.",
     "max_words": 250,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-21",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Reddit r/PartneredYoutube",
@@ -432,9 +436,11 @@
     "rule": "Peer-level discussion on retention metrics and editor script reviews.",
     "max_words": 250,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-21",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Reddit r/SideProject",
@@ -446,9 +452,11 @@
     "rule": "Share what you built, demo video, and ask for honest feedback.",
     "max_words": 220,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-21",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Reddit r/SaaS",
@@ -460,9 +468,11 @@
     "rule": "Transparent breakdown of niche SaaS positioning and pricing experiment.",
     "max_words": 220,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-21",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "OpenFuture AI",
