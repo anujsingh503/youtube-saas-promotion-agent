@@ -644,9 +644,11 @@
     "rule": "Helpful Hinglish/Hindi guide on stopping first 30s drop-off + ₹199 weekly plan & Hindi demo.",
     "max_words": 240,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-24",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "English YouTube Growth Space (Quora)",
@@ -658,9 +660,11 @@
     "rule": "Actionable answer-style post on improving YouTube retention & CTR.",
     "max_words": 240,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-24",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "X / Twitter Creator Thread",
@@ -672,9 +676,11 @@
     "rule": "High-impact 1-tweet or mini-thread hook with demo link.",
     "max_words": 120,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-24",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Facebook Indian YouTubers Group",
@@ -686,9 +692,11 @@
     "rule": "Friendly Hinglish post with Hindi demo video and ₹199/week trial details.",
     "max_words": 200,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-24",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Startup India / Indian SaaS Founders (LinkedIn Group)",
@@ -700,9 +708,11 @@
     "rule": "Share product milestone and creator retention workflow.",
     "max_words": 200,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-24",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "GetApp",
