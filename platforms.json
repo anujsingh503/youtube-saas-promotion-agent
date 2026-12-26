@@ -804,9 +804,11 @@
     "rule": "Professional SaaS summary for video creation workflows.",
     "max_words": 170,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-26",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "SaaSworthy",
@@ -818,9 +820,11 @@
     "rule": "Feature-bullet overview highlighting Hook Score & Shorts extraction.",
     "max_words": 170,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-26",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "AppSumo Partner Portal",
@@ -832,9 +836,11 @@
     "rule": "Clear value proposition for YouTube creators and editors.",
     "max_words": 180,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-26",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "StackShare",
@@ -846,9 +852,11 @@
     "rule": "Concise tool description for tech YouTube workflows.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-26",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "LibHunt",
@@ -860,9 +868,11 @@
     "rule": "Direct tool summary for video script optimization.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-26",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Startup Stash",
