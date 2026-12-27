@@ -884,9 +884,11 @@
     "rule": "Curated resource listing for YouTube growth.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-27",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Startup Buffer",
@@ -898,9 +900,11 @@
     "rule": "Short startup showcase pitch.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-27",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Startup Ranking",
@@ -912,9 +916,11 @@
     "rule": "Factual startup profile with URL and demo link.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-27",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "F6S",
@@ -926,9 +932,11 @@
     "rule": "Clear company & product overview.",
     "max_words": 170,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-27",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Crunchbase",
@@ -940,9 +948,11 @@
     "rule": "Neutral company & product description.",
     "max_words": 170,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-27",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "AngelList / Wellfound",
