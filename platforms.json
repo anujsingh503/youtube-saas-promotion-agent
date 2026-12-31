@@ -1204,9 +1204,11 @@
     "rule": "Clear workflow summary.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-31",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "AI Stash",
@@ -1218,9 +1220,11 @@
     "rule": "Short, high-signal listing.",
     "max_words": 140,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-31",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "AI Top Tools",
@@ -1232,9 +1236,11 @@
     "rule": "Feature-focused listing.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-31",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "AI Wizard",
@@ -1246,9 +1252,11 @@
     "rule": "Direct summary of script optimization.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-31",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Best of AI",
@@ -1260,9 +1268,11 @@
     "rule": "Clean product pitch with pricing.",
     "max_words": 150,
     "cooldown_days": 30,
-    "cycle_count": 0,
-    "last_posted": "2000-01-01",
-    "past_angles": []
+    "cycle_count": 1,
+    "last_posted": "2026-12-31",
+    "past_angles": [
+      "M1: First 30-Second Retention & Hook Score: How creators stop early viewer drop-off and test with 2 free script analyses."
+    ]
   },
   {
     "name": "Crazy About Startups",
